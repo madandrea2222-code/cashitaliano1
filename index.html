@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CashItalia</title>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal&display=swap" rel="stylesheet">
+<style>
+body { margin:0; font-family: 'Tajawal', sans-serif; background:#f0f4f8; }
+header { background:#004aad; color:#fff; padding:15px; display:flex; align-items:center; }
+header img { height:40px; margin-left:10px; }
+header h1 { margin:0; font-size:24px; }
+nav { margin-top:10px; }
+nav a { color:#fff; margin:0 10px; text-decoration:none; font-weight:600; }
+.splash { background:#004aad; color:#fff; height:100vh; display:flex; flex-direction:column; justify-content:center; align-items:center; text-align:center; }
+.splash img { width:120px; }
+.splash h1 { font-size:36px; margin:15px 0; animation:slideDown 1s ease; }
+@keyframes slideDown { from {transform:translateY(-50px);opacity:0;} to {transform:translateY(0);opacity:1;} }
+.transfer-box { background:#fff; padding:20px; border-radius:15px; box-shadow:0 4px 15px rgba(0,0,0,0.1); width:90%; max-width:500px; margin:20px auto; }
+.transfer-box h2 { color:#004aad; margin-bottom:15px; text-align:center; }
+label { display:block; margin-top:12px; font-weight:600; color:#222; }
+input, select { width:100%; padding:10px; border:1px solid #dcdcdc; border-radius:8px; margin-top:5px; font-size:16px; }
+.btn-main { width:100%; margin-top:20px; padding:12px; background:#004aad; color:#fff; border:none; font-size:18px; border-radius:10px; cursor:pointer; }
+.btn-clear { width:100%; margin-top:10px; padding:12px; background:#ddd; border:none; font-size:16px; border-radius:10px; cursor:pointer; }
+footer { text-align:center; margin-top:30px; color:#555; font-size:14px; padding:10px; }
+.page { display:none; }
+.page.active { display:block; }
+</style>
+</head>
+<body>
+
+<!-- Splash Screen -->
+<div id="splash" class="splash">
+    <img src="assets/logo.png" alt="CashItalia Logo">
+    <h1>CashItalia</h1>
+    <button class="btn-main" onclick="showPage('main')">ابدأ</button>
+</div>
+
+<!-- Navbar -->
+<header>
+    <img src="assets/logo.png" alt="Logo">
+    <h1>CashItalia</h1>
+    <nav>
+        <a href="#" onclick="showPage('main')">الرئيسية</a>
+        <a href="#" onclick="showPage('about')">عن البرنامج</a>
+        <a href="#" onclick="showPage('policy')">سياسة الاستخدام</a>
+        <a href="#" onclick="showPage('faq')">الأسئلة الشائعة</a>
+    </nav>
+</header>
+
+<!-- Main Page -->
+<div id="main" class="page active">
+    <div class="transfer-box">
+        <h2>تحويل الأموال</h2>
+        <label>من</label>
+        <select id="from-wallet">
+            <option value="usd">USD - دولار</option>
+            <option value="perfectmoney">Perfect Money</option>
+            <option value="paypal">PayPal</option>
+            <option value="instapay">InstaPay</option>
+            <option value="etisalat">Etisalat Cash</option>
+            <option value="vodafone">Vodafone Cash</option>
+        </select>
+
+        <label>إلى</label>
+        <select id="to-wallet">
+            <option value="usd">USD - دولار</option>
+            <option value="perfectmoney">Perfect Money</option>
+            <option value="paypal">PayPal</option>
+            <option value="instapay">InstaPay</option>
+            <option value="etisalat">Etisalat Cash</option>
+            <option value="vodafone">Vodafone Cash</option>
+        </select>
+
+        <label>المبلغ</label>
+        <input type="number" id="amount" placeholder="0.00" oninput="calculateFinal()">
+
+        <label>المبلغ بعد خصم 20%</label>
+        <input type="text" id="final-amount" placeholder="0.00" readonly>
+
+        <label>رقم الحساب</label>
+        <input type="text" id="account-number" placeholder="مثال: 12345678">
+
+        <button class="btn-main" onclick="sendWhatsApp()">متابعة للتأكيد</button>
+        <button class="btn-clear" onclick="clearForm()">مسح</button>
+    </div>
+</div>
+
+<!-- About Page -->
+<div id="about" class="page">
+    <div class="transfer-box">
+        <h2>عن البرنامج</h2>
+        <p>برنامج CashItalia لإدارة التحويلات المالية بسهولة وأمان.</p>
+    </div>
+</div>
+
+<!-- Policy Page -->
+<div id="policy" class="page">
+    <div class="transfer-box">
+        <h2>سياسة الاستخدام</h2>
+        <p>جميع الحقوق محفوظة © 2025 CashItalia. استخدامك للبرنامج يعني موافقتك على الشروط.</p>
+    </div>
+</div>
+
+<!-- FAQ Page -->
+<div id="faq" class="page">
+    <div class="transfer-box">
+        <h2>الأسئلة الشائعة</h2>
+        <p>س: كيف يتم خصم 20%؟</p>
+        <p>ج: أي تحويل يتم تطبيق خصم 20% على المبلغ المدخل.</p>
+    </div>
+</div>
+
+<footer>
+    © 2025 CashItalia — جميع الحقوق محفوظة
+</footer>
+
+<script>
+function showPage(id) {
+    document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    window.scrollTo(0,0);
+    document.getElementById('splash').style.display = 'none';
+}
+
+// حساب المبلغ بعد خصم 20%
+function calculateFinal() {
+    const amount = parseFloat(document.getElementById('amount').value) || 0;
+    document.getElementById('final-amount').value = (amount * 0.8).toFixed(2);
+}
+
+// ارسال البيانات على واتساب مباشرة إلى رقم 01122933150
+function sendWhatsApp() {
+    const from = document.getElementById('from-wallet').value;
+    const to = document.getElementById('to-wallet').value;
+    const amount = document.getElementById('amount').value;
+    const finalAmount = document.getElementById('final-amount').value;
+    const account = document.getElementById('account-number').value;
+
+    const phone = '201122933150'; // رقم واتساب مصر بصيغة دولية
+    const message = `طلب تحويل:\nمن: ${from}\nإلى: ${to}\nالمبلغ: ${amount}\nبعد الخصم: ${finalAmount}\nرقم الحساب: ${account}`;
+    const url = `https://wa.me/${phone}?text=${encodeURIComponent(message)}`;
+    window.open(url, '_blank');
+}
+
+// مسح البيانات
+function clearForm() {
+    document.getElementById('amount').value = '';
+    document.getElementById('final-amount').value = '';
+    document.getElementById('account-number').value = '';
+}
+</script>
+
+</body>
+</html>
