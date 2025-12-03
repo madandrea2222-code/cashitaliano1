@@ -7,10 +7,10 @@
 <link href="https://fonts.googleapis.com/css2?family=Tajawal&display=swap" rel="stylesheet">
 <style>
 body { margin:0; font-family: 'Tajawal', sans-serif; background:#f0f4f8; }
-header { background:#004aad; color:#fff; padding:15px; display:flex; align-items:center; }
+header { background:#004aad; color:#fff; padding:15px; display:flex; align-items:center; justify-content:space-between; }
+header .logo-title { display:flex; align-items:center; }
 header img { height:40px; margin-left:10px; }
 header h1 { margin:0; font-size:24px; }
-nav { margin-top:10px; }
 nav a { color:#fff; margin:0 10px; text-decoration:none; font-weight:600; }
 .splash { background:#004aad; color:#fff; height:100vh; display:flex; flex-direction:column; justify-content:center; align-items:center; text-align:center; }
 .splash img { width:120px; }
@@ -25,6 +25,9 @@ input, select { width:100%; padding:10px; border:1px solid #dcdcdc; border-radiu
 footer { text-align:center; margin-top:30px; color:#555; font-size:14px; padding:10px; }
 .page { display:none; }
 .page.active { display:block; }
+.alert { background: #fff3cd; color: #856404; padding: 12px 15px; border-radius: 10px; margin-bottom: 15px; border: 1px solid #ffeeba; font-size: 14px; }
+.flex-input { display:flex; gap:10px; }
+.flex-input > div { flex:1; }
 </style>
 </head>
 <body>
@@ -38,8 +41,10 @@ footer { text-align:center; margin-top:30px; color:#555; font-size:14px; padding
 
 <!-- Navbar -->
 <header>
-    <img src="assets/logo.png" alt="Logo">
-    <h1>CashItalia</h1>
+    <div class="logo-title">
+        <img src="assets/logo.png" alt="Logo">
+        <h1>CashItalia</h1>
+    </div>
     <nav>
         <a href="#" onclick="showPage('main')">الرئيسية</a>
         <a href="#" onclick="showPage('about')">عن البرنامج</a>
@@ -51,7 +56,24 @@ footer { text-align:center; margin-top:30px; color:#555; font-size:14px; padding
 <!-- Main Page -->
 <div id="main" class="page active">
     <div class="transfer-box">
+        <div class="alert">
+            ⚠️ <strong>تنبيه هام:</strong> جميع عمليات التحويل تتم خارج التطبيق من خلال وسيط CashItalia.  
+            لن يتم الخصم أو التحويل تلقائيًا من حسابك — أنت من يقوم بالدفع يدويًا بعد استلام تفاصيل العملية.
+        </div>
+
         <h2>تحويل الأموال</h2>
+
+        <div class="flex-input">
+            <div>
+                <label>المبلغ بعد خصم 20%</label>
+                <input type="text" id="final-amount" placeholder="0.00" readonly>
+            </div>
+            <div>
+                <label>المبلغ</label>
+                <input type="number" id="amount" placeholder="0.00" oninput="calculateFinal()">
+            </div>
+        </div>
+
         <label>من</label>
         <select id="from-wallet">
             <option value="usd">USD - دولار</option>
@@ -72,13 +94,7 @@ footer { text-align:center; margin-top:30px; color:#555; font-size:14px; padding
             <option value="vodafone">Vodafone Cash</option>
         </select>
 
-        <label>المبلغ</label>
-        <input type="number" id="amount" placeholder="0.00" oninput="calculateFinal()">
-
-        <label>المبلغ بعد خصم 20%</label>
-        <input type="text" id="final-amount" placeholder="0.00" readonly>
-
-        <label>رقم الحساب</label>
+        <label>الحساب</label>
         <input type="text" id="account-number" placeholder="مثال: 12345678">
 
         <button class="btn-main" onclick="sendWhatsApp()">متابعة للتأكيد</button>
@@ -131,14 +147,16 @@ function calculateFinal() {
 
 // ارسال البيانات على واتساب مباشرة إلى رقم 01122933150
 function sendWhatsApp() {
+    if(!confirm("⚠️ جميع التحويلات تتم خارج التطبيق.\nسيتم فتح واتساب لإرسال الطلب يدويًا.\nهل تريد المتابعة؟")) return;
+
     const from = document.getElementById('from-wallet').value;
     const to = document.getElementById('to-wallet').value;
     const amount = document.getElementById('amount').value;
     const finalAmount = document.getElementById('final-amount').value;
     const account = document.getElementById('account-number').value;
 
-    const phone = '201122933150'; // رقم واتساب مصر بصيغة دولية
-    const message = `طلب تحويل:\nمن: ${from}\nإلى: ${to}\nالمبلغ: ${amount}\nبعد الخصم: ${finalAmount}\nرقم الحساب: ${account}`;
+    const phone = '201122933150';
+    const message = `طلب تحويل:\nمن: ${from}\nإلى: ${to}\nالمبلغ: ${amount}\nبعد الخصم: ${finalAmount}\nالحساب: ${account}`;
     const url = `https://wa.me/${phone}?text=${encodeURIComponent(message)}`;
     window.open(url, '_blank');
 }
